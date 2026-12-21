@@ -1,10 +1,10 @@
 tap "homebrew/services"
 tap "humansignal/tap"
 tap "jakehilborn/jakehilborn"
-# Mozilla CA certificate store
-brew "ca-certificates"
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
+# Mozilla CA certificate store
+brew "ca-certificates"
 # Manage your dotfiles across multiple diverse machines, securely
 brew "chezmoi"
 # Simple, fast and user-friendly alternative to find
@@ -13,6 +13,10 @@ brew "fd"
 brew "fish"
 # Command-line fuzzy finder written in Go
 brew "fzf"
+# GitHub command-line tool
+brew "gh"
+# Client library for huggingface.co hub
+brew "hf"
 # Git-compatible distributed version control system
 brew "jj"
 # Ambitious Vim-fork focused on extensibility and agility
@@ -21,8 +25,8 @@ brew "neovim"
 brew "openconnect"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
-# Terminal multiplexer
-brew "tmux"
+# SMB/CIFS file, print, and login server for UNIX
+brew "samba"
 # Parser generator tool
 brew "tree-sitter-cli"
 # Markup-based typesetting system
@@ -35,20 +39,24 @@ brew "zapp"
 brew "zig"
 # Memory training application
 cask "anki"
-# Compact TeX distribution as alternative to the full TeX Live / MacTeX
-cask "basictex"
+# Agent orchestration platform
+cask "antigravity"
 # OpenAI's official ChatGPT desktop app
 cask "chatgpt"
 # Anthropic's official Claude AI desktop app
 cask "claude"
-cask "font-inter"
+# JetBrains Mono patched with Nerd Fonts developer icons
 cask "font-jetbrains-mono-nerd-font"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
 # App to manage software development and track bugs
 cask "linear"
-# PDF reader and note-taking application
-cask "skim"
+# Discover, download, and run local LLMs
+cask "lm-studio"
+# Adaptive brightness for external displays
+cask "lunar"
+# Presentation software
+cask "microsoft-powerpoint"
 # Team communication and collaboration software
 cask "slack"
 # Messaging app with a focus on speed and security

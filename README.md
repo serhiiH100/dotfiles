@@ -12,11 +12,10 @@
 + [[ghostty-org/ghostty](https://github.com/ghostty-org/ghostty)]
     Terminal emulator
 + [[fish-shell/fish-shell](https://github.com/fish-shell/fish-shell)]
-    A command line shell. Using with informative_vcs
-+ [[tmux/tmux](https://github.com/tmux/tmux)]
-    Terminal multiplexer
-+ [[skim](https://skim-app.sourceforge.io/)]
-    PDF viewer 
+    A command line shell. Using with informative_vcs and a
+    [jj prompt](dot_config/private_fish/functions/fish_jj_prompt.fish)
++ [[jj-vcs/jj](https://github.com/jj-vcs/jj)]
+    Version control
 
 ## Backup local config
 ```shell
