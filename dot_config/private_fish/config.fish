@@ -1,3 +1,7 @@
+# The following lines were added by Docker Desktop to add commands to your PATH.
+export PATH="$PATH:/Users/saiayn/.docker/bin"
+# End of Docker Desktop section.
+
 /opt/homebrew/bin/brew shellenv | source
 
 set -gx EDITOR nvim

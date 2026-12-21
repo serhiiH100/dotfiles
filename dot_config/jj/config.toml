@@ -1,0 +1,13 @@
+#:schema https://docs.jj-vcs.dev/latest/config-schema.json
+
+[user]
+name = "Serhii Honcharenko"
+email = "serhii@tamu.edu"
+
+[signing]
+backend = "ssh"
+behavior = "drop"
+key = "/Users/saiayn/.ssh/id_ed25519.pub"
+
+[revsets]
+git-sign-on-push = "~signed() & mine()"

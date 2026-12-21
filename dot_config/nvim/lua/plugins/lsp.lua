@@ -1,4 +1,4 @@
-local servers = { "pyrefly", "texlab", "zls", "clangd" }
+local servers = { "pyrefly", "zls" }
 
 return {
     "neovim/nvim-lspconfig",

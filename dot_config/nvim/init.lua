@@ -33,6 +33,9 @@ map("n", "<leader>ff", "<cmd>Telescope find_files<cr>")
 map("n", "<leader>fg", "<cmd>Telescope live_grep<cr>")
 map("n", "<leader>fb", "<cmd>Telescope buffers<cr>")
 
+map("n", "<leader>gp", "<cmd>Gitsigns preview_hunk<cr>")
+map("n", "<leader>gd", "<cmd>Gitsigns diffthis HEAD<cr>")
+
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 
 if not (vim.uv or vim.loop).fs_stat(lazypath) then

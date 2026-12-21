@@ -4,8 +4,6 @@ local parsers = {
     "vim",
     "latex",
     "zig",
-    "markdown",
-    "markdown_inline",
     "cpp",
 }
 
@@ -15,7 +13,6 @@ local filetypes = {
     "vim",
     "tex",
     "zig",
-    "markdown",
     "cpp"
 }
 

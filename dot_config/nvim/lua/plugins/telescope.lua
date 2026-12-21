@@ -2,6 +2,11 @@ local config = {
     defaults = {
         file_ignore_patterns = { ".venv/", ".git/" },
     },
+    pickers = {
+        find_files = {
+            hidden = true,
+        },
+    },
 }
 
 return {
