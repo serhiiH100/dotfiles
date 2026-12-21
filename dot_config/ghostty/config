@@ -2,7 +2,7 @@ background-opacity = 0.8
 background-opacity-cells = true
 background-blur = macos-glass-regular 
 
-alpha-blending = linear-corrected
+#alpha-blending = linear-corrected
 
 macos-titlebar-style = tabs 
 
