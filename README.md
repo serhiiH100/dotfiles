@@ -25,11 +25,16 @@ tar -czf config-backup.tar.gz ~/.config
 ## Apply the dotfiles
 ```shell
 chezmoi init --apply https://github.com/serge-honcharenko/dotfiles
+
 brew bundle --file=~/.config/homebrew/Brewfile
+
+gh extension install yusukebe/gh-markdown-preview
 ```
 
 ## Remove the dotfiles
 ```shell
+gh extension remove markdown-preview
+
 chezmoi purge
 chezmoi purge --binary
 ```

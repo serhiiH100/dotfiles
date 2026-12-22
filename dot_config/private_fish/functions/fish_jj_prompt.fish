@@ -1,14 +1,17 @@
 # Informative jj prompt. Overrides the fish built-in, which only shows a conflict marker.
 #
-#   (soqy main*~2 "add jj prompt"|±1 +3 -1)
+#   (soqy main*+2 "add jj prompt"|±1 +3 -1)
 #
 #   soqy         change id of the working copy; the unique prefix is highlighted
 #   /1  ◆        divergent (with its offset, as in jj log) / immutable
 #   main         nearest bookmark at or behind @ (a remote one if no local one is near)
-#   *  ??        that bookmark is not in sync with its remote / is conflicted
-#   ~2           how many non-empty commits @ is past the bookmark
+#   *  ??        the remote does not have that bookmark as it is here (it moved, or
+#                was never pushed) / the bookmark is conflicted
+#   +2           how many non-empty commits @ is past the bookmark
 #   "..."        first line of the description; (no desc) if there are changes
 #                but no description yet
+#   (no desc below)   an unpushed change under @ has no description, which makes
+#                jj refuse to push anything on top of it
 #   ±N +N -N →N  files modified / added / removed / renamed or copied
 #   ✖  ✔         conflict / no changes in the working-copy commit
 #
@@ -33,11 +36,13 @@
 
 function fish_jj_prompt --description 'Informative jj prompt: change, bookmark, description, file counts'
     # Look for a .jj directory with builtins only, so that outside a jj repo
-    # the prompt never pays for starting a jj process.
+    # the prompt never pays for starting a jj process. A git repo nested inside a
+    # jj repo is not part of it, so stop there and let the git prompt handle it.
     set -l dir (pwd -P 2>/dev/null)
     test -n "$dir"; or return 1 # e.g. the current directory was deleted
     while not test -d "$dir/.jj"
         test "$dir" = /; and return 1
+        test -e "$dir/.git"; and return 1
         set dir (path dirname -- $dir)
         test -n "$dir"; or return 1
     end
@@ -80,6 +85,10 @@ function fish_jj_prompt --description 'Informative jj prompt: change, bookmark, 
     # so the work per prompt is bounded whatever the repo looks like.
     set -l near 'coalesce(heads(ancestors(@, 100) & bookmarks()), heads(ancestors(@, 100) & remote_bookmarks()))'
 
+    # Descendants of the unpushed changes below @ that have no description. @ is one
+    # of them exactly when such a change exists.
+    set -l above_undescribed '((ancestors(@-, 100) & mutable() & description(exact:\"\")) ~ ::remote_bookmarks())+::'
+
     # One jj call, one diff. The revset is @, the nearest bookmark, and the
     # commits between them (nothing extra when there is no bookmark). Rows printed:
     #   @   the working-copy commit
@@ -112,6 +121,7 @@ function fish_jj_prompt --description 'Informative jj prompt: change, bookmark, 
                         ++ "\t" ++ if(parents.filter(|p| p.conflict()), "1")
                         ++ "\t" ++ if(local_bookmarks, "1")
                         ++ "\t" ++ if(remote_bookmarks.filter(|b| b.remote() != "git"), "1")
+                        ++ "\t" ++ if(self.contained_in("'$above_undescribed'"), "1")
                         ++ "\t" ++ diff.files().map(|f| f.status()).join(" ")
                         ++ "\t" ++ description.first_line()
                         ++ "\n",
@@ -121,7 +131,11 @@ function fish_jj_prompt --description 'Informative jj prompt: change, bookmark, 
                         )
                     )
                     ++ local_bookmarks.map(|b|
-                        "b\t" ++ b.name() ++ "\t" ++ if(b.conflict(), "??", if(!b.synced(), "*")) ++ "\n"
+                        "b\t" ++ b.name() ++ "\t" ++ if(b.conflict(), "??",
+                            if(!b.synced(), "*",
+                                if(!remote_bookmarks.filter(|r| r.remote() != "git" && r.name() == b.name()), "new")
+                            )
+                        ) ++ "\n"
                     ).join("")
                     ++ remote_bookmarks.filter(|b| b.remote() != "git").map(|b|
                         "r\t" ++ b.name() ++ "@" ++ b.remote() ++ "\n"
@@ -153,6 +167,7 @@ function fish_jj_prompt --description 'Informative jj prompt: change, bookmark, 
     set -l parent_conflict
     set -l at_local
     set -l at_remote
+    set -l undescribed_below
     set -l statuses
     set -l desc
     set -l local_names
@@ -163,7 +178,7 @@ function fish_jj_prompt --description 'Informative jj prompt: change, bookmark, 
     set -l below_remote (count (string match -- cr $rows))
     for row in (string match -rv -- '^c[lr]$' $rows)
         # The description comes last so that a tab inside it cannot shift fields.
-        set -l f (string split -m 11 \t -- $row)
+        set -l f (string split -m 12 \t -- $row)
         switch $f[1]
             case @
                 set prefix $f[2]
@@ -175,8 +190,9 @@ function fish_jj_prompt --description 'Informative jj prompt: change, bookmark, 
                 set parent_conflict $f[8]
                 set at_local $f[9]
                 set at_remote $f[10]
-                set statuses (string split -n ' ' -- $f[11])
-                set desc (string replace -a \t ' ' -- $f[12])
+                set undescribed_below $f[11]
+                set statuses (string split -n ' ' -- $f[12])
+                set desc (string replace -a \t ' ' -- $f[13])
             case b
                 set -a local_names $f[2]
                 set -a local_marks "$f[3]"
@@ -193,8 +209,8 @@ function fish_jj_prompt --description 'Informative jj prompt: change, bookmark, 
     set -l renamed (count (string match -r -- '^(?:renamed|copied)$' $statuses))
 
     # Live file counts. In a colocated repo git reads the same working copy, and
-    # never touches jj's state. Its answer is only used when it is provably the
-    # same diff:
+    # never touches jj's state. Its answer is only used when it compares against
+    # the same commit and files as jj:
     #   - git HEAD is exactly the single parent of @ (rules out merges, a .git that
     #     belongs to something else, and a HEAD jj has not exported yet)
     #   - that parent has no conflict (jj stores conflicts as special trees that
@@ -216,15 +232,18 @@ function fish_jj_prompt --description 'Informative jj prompt: change, bookmark, 
                 set -e __fish_jj_prompt_settle
             end
         end
-        set -l lines (command git -C $dir $locks status --porcelain=v2 --branch --untracked-files=all 2>/dev/null)
+        set -l lines (command git -C $dir -c core.quotePath=false $locks status \
+            --porcelain=v2 --branch --untracked-files=all --ignore-submodules=all 2>/dev/null)
         set -l head (string match -r -- '^# branch\.oid (\S+)' $lines)[2]
         set -l same_parent 0
         test -n "$head"; and test "$head" = "$parent_ids"; and set same_parent 1
         # A repo with no commits yet: git says "(initial)", jj's parent is the root.
         test "$head" = "(initial)"; and string match -qr '^0+$' -- "$parent_ids"; and set same_parent 1
         if test $same_parent = 1
+            # jj does not count git repos nested in this one, which git lists as a
+            # path ending in a slash.
+            set -l entries (string match -rv -- '^#|^\? .*/"?$' $lines)
             # Each entry is counted once: renames first, then adds, then removals.
-            set -l entries (string match -rv -- '^#' $lines)
             set -l g_renamed (count (string match -r -- '^2 ' $entries))
             set entries (string match -rv -- '^2 ' $entries)
             set -l g_added (count (string match -r -- '^(?:\? |1 (?:A.|.A) )' $entries))
@@ -232,6 +251,27 @@ function fish_jj_prompt --description 'Informative jj prompt: change, bookmark, 
             set -l g_removed (count (string match -r -- '^1 (?:D.|.D) ' $entries))
             set entries (string match -rv -- '^1 (?:D.|.D) ' $entries)
             set -l g_modified (count $entries)
+
+            # A new file that jj has registered and that was then deleted again is
+            # no change at all, but git lists it as a deletion, or as the source of a
+            # rename. It looks the same as an empty file from the parent commit (both
+            # show the hash of empty content, SHA-1 or SHA-256), so ask git which of
+            # those files the parent commit really has.
+            set -l empty '\S+ \d+ \d+ \d+ (?:e69de29bb2d1|473a0f4c3be8)\S+ \S+ '
+            set -l gone (string replace -rf -- "^1 \.D $empty" '' $lines)
+            set -l moved (string replace -rf -- "^2 \.R $empty.*\t" '' $lines)
+            if set -q gone[1]; or set -q moved[1]
+                set -l real (command git -C $dir -c core.quotePath=false ls-tree \
+                    --name-only HEAD -- $gone $moved 2>/dev/null)
+                for file in $gone
+                    contains -- $file $real; or set g_removed (math $g_removed - 1)
+                end
+                for file in $moved
+                    contains -- $file $real; and continue
+                    set g_renamed (math $g_renamed - 1)
+                    set g_added (math $g_added + 1)
+                end
+            end
 
             # Deletions jj has not seen are either real ones made since the last
             # jj command, or files a sparse checkout leaves out. Only then is a
@@ -315,12 +355,19 @@ function fish_jj_prompt --description 'Informative jj prompt: change, bookmark, 
     test -n "$immutable"; and set out $out(set_color $c_immutable)"◆"$normal
 
     # Bookmarks: at most two names, each with its own mark: * unsynced, ?? conflicted.
+    # One that was never pushed also gets a *, unless the repo has no remote at all.
     if set -q names[1]
+        set -l has_remote 0
+        if contains -- new $marks; and test -f $repo/store/git_target
+            read -l git_dir <$repo/store/git_target
+            string match -q '/*' -- "$git_dir"; or set git_dir $repo/store/$git_dir
+            test -f $git_dir/config; and string match -q '*[remote "*' <$git_dir/config; and set has_remote 1
+        end
         set -l shown
         for i in 1 2
             set -q names[$i]; or break
             set -l label (set_color $c_bookmark)$names[$i]$normal
-            if test "$marks[$i]" = "*"
+            if test "$marks[$i]" = "*"; or test "$marks[$i]$has_remote" = new1
                 set label $label(set_color $c_attention)"*"$normal
             else if test "$marks[$i]" = "??"
                 set label $label(set_color $c_bad)"??"$normal
@@ -328,9 +375,9 @@ function fish_jj_prompt --description 'Informative jj prompt: change, bookmark, 
             set -a shown $label
         end
         set out $out" "(string join , -- $shown)
-        set -q names[3]; and set out $out",+"(math (count $names) - 2)
-        test $distance -gt 99; and set distance 99+
-        test "$distance" != 0; and set out $out(set_color $c_muted)"~$distance"$normal
+        set -q names[3]; and set out $out",…"
+        test $distance -gt 99; and set distance 99…
+        test "$distance" != 0; and set out $out(set_color $c_muted)"+$distance"$normal
     end
 
     if test $desc_len -gt 0
@@ -340,6 +387,7 @@ function fish_jj_prompt --description 'Informative jj prompt: change, bookmark, 
             set out $out" "(set_color $c_attention)"(no desc)"$normal
         end
     end
+    test -n "$undescribed_below"; and set out $out" "(set_color $c_attention)"(no desc below)"$normal
 
     set -l state
     test -n "$conflict"; and set -a state (set_color $c_bad)"✖"$normal

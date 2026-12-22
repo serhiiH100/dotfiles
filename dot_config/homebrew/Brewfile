@@ -7,6 +7,8 @@ brew "bat"
 brew "ca-certificates"
 # Manage your dotfiles across multiple diverse machines, securely
 brew "chezmoi"
+# Embeddable SQL OLAP Database Management System
+brew "duckdb"
 # Simple, fast and user-friendly alternative to find
 brew "fd"
 # User-friendly command-line shell for UNIX-like operating systems
@@ -15,6 +17,8 @@ brew "fish"
 brew "fzf"
 # GitHub command-line tool
 brew "gh"
+# Distributed revision control system
+brew "git"
 # Client library for huggingface.co hub
 brew "hf"
 # Git-compatible distributed version control system

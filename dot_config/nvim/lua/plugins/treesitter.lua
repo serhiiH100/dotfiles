@@ -2,18 +2,24 @@ local parsers = {
     "python",
     "lua",
     "vim",
-    "latex",
     "zig",
-    "cpp",
+    "yaml",
+    "toml",
+    "bash",
+    "json",
+    "typst",
 }
 
 local filetypes = {
     "python",
     "lua",
     "vim",
-    "tex",
     "zig",
-    "cpp"
+    "yaml",
+    "toml",
+    "sh",
+    "json",
+    "typst",
 }
 
 return {
@@ -21,6 +27,7 @@ return {
     build = ":TSUpdate",
     config = function()
         require("nvim-treesitter").install(parsers)
+        vim.treesitter.language.register("bash", "shell")
 
         vim.api.nvim_create_autocmd("FileType", {
             pattern = filetypes,

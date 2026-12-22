@@ -1,4 +1,4 @@
-local servers = { "pyrefly", "zls" }
+local servers = { "pyrefly", "ruff", "zls" }
 
 return {
     "neovim/nvim-lspconfig",
@@ -9,5 +9,6 @@ return {
     config = function()
         vim.lsp.enable(servers)
         vim.lsp.inlay_hint.enable(true)
+        vim.diagnostic.config({ virtual_text = true })
     end,
 }
