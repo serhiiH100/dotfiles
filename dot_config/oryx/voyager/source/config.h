@@ -1,4 +1,3 @@
-#define CHORDAL_HOLD
 #undef TAPPING_TERM
 #define TAPPING_TERM 185
 
@@ -8,7 +7,7 @@
 #define RGB_MATRIX_TIMEOUT 180000
 
 #define USB_SUSPEND_WAKEUP_DELAY 0
-#define SERIAL_NUMBER "ymdzo/7veZ3b"
+#define SERIAL_NUMBER "ymdzo/aNK3EJ"
 #define LAYER_STATE_8BIT
 
 #define RGB_MATRIX_STARTUP_SPD 60

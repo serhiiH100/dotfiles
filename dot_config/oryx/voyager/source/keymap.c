@@ -12,23 +12,22 @@ enum custom_keycodes {
 
 
 
-#define DUAL_FUNC_0 LT(6, KC_X)
-#define DUAL_FUNC_1 LT(14, KC_9)
-#define DUAL_FUNC_2 LT(3, KC_F8)
+#define DUAL_FUNC_0 LT(2, KC_N)
+#define DUAL_FUNC_1 LT(12, KC_F24)
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   [0] = LAYOUT_voyager(
-    KC_TRANSPARENT, KC_PLUS,        KC_RBRC,        KC_RPRN,        KC_MINUS,       KC_RCBR,                                        KC_LCBR,        KC_EQUAL,       KC_LPRN,        KC_LBRC,        KC_EXLM,        KC_TRANSPARENT, 
+    KC_TRANSPARENT, KC_CIRC,        KC_ASTR,        KC_RPRN,        KC_MINUS,       KC_PERC,                                        KC_PIPE,        KC_EQUAL,       KC_LPRN,        KC_PLUS,        KC_EXLM,        KC_TRANSPARENT, 
     DUAL_FUNC_0,    KC_B,           KC_L,           KC_D,           KC_C,           KC_V,                                           KC_J,           KC_Y,           KC_O,           KC_U,           KC_COMMA,       KC_BSLS,        
-    KC_ASTR,        KC_N,           KC_R,           KC_T,           KC_S,           KC_G,                                           KC_P,           KC_H,           KC_A,           KC_E,           KC_I,           KC_SLASH,       
-    KC_LABK,        MT(MOD_LCTL, KC_X),MT(MOD_LALT, KC_Q),MT(MOD_LGUI, KC_M),MT(MOD_LSFT, KC_W),KC_Z,                                           KC_K,           MT(MOD_RSFT, KC_F),DUAL_FUNC_1,    DUAL_FUNC_2,    MT(MOD_RCTL, KC_DOT),KC_RABK,        
+    KC_QUES,        KC_N,           KC_R,           KC_T,           KC_S,           KC_G,                                           KC_P,           KC_H,           KC_A,           KC_E,           KC_I,           KC_SLASH,       
+    KC_LABK,        MT(MOD_LCTL, KC_X),MT(MOD_LALT, KC_Q),MT(MOD_LGUI, KC_M),MT(MOD_LSFT, KC_W),KC_Z,                                           KC_K,           MT(MOD_RSFT, KC_F),MT(MOD_RGUI, KC_QUOTE),DUAL_FUNC_1,    MT(MOD_RCTL, KC_DOT),KC_RABK,        
                                                     LT(1, KC_TAB),  LT(2, KC_BSPC),                                 KC_SPACE,       LT(1, KC_ENTER)
   ),
   [1] = LAYOUT_voyager(
     KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT,                                 KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, 
-    KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, LGUI(LCTL(LSFT(KC_4))),KC_MAC_COPY,    KC_MAC_PASTE,                                   KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, 
-    KC_TRANSPARENT, KC_PERC,        KC_DLR,         KC_PIPE,        KC_HASH,        KC_TILD,                                        KC_CIRC,        KC_GRAVE,       KC_UNDS,        KC_AT,          KC_AMPR,        KC_QUES,        
-    KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, CW_TOGG,        KC_TRANSPARENT,                                 KC_TRANSPARENT, CW_TOGG,        KC_QUOTE,       KC_SCLN,        KC_TRANSPARENT, KC_TRANSPARENT, 
+    KC_TRANSPARENT, KC_TRANSPARENT, KC_RCBR,        LGUI(LCTL(LSFT(KC_4))),KC_MAC_COPY,    KC_MAC_PASTE,                                   KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, KC_LCBR,        KC_TRANSPARENT, KC_TRANSPARENT, 
+    KC_TRANSPARENT, KC_GRAVE,       KC_RBRC,        KC_DLR,         KC_HASH,        KC_TILD,                                        KC_AMPR,        KC_AT,          KC_DQUO,        KC_LBRC,        KC_UNDS,        KC_TRANSPARENT, 
+    KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, CW_TOGG,        KC_TRANSPARENT,                                 KC_TRANSPARENT, CW_TOGG,        KC_TRANSPARENT, KC_SCLN,        KC_TRANSPARENT, KC_TRANSPARENT, 
                                                     KC_TRANSPARENT, KC_TRANSPARENT,                                 KC_TRANSPARENT, KC_TRANSPARENT
   ),
   [2] = LAYOUT_voyager(
@@ -47,13 +46,6 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   ),
 };
 
-const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = LAYOUT(
-  'L', 'L', 'L', 'L', 'L', 'L', 'R', 'R', 'R', 'R', 'R', 'R', 
-  'L', 'L', 'L', 'L', 'L', 'L', 'R', 'R', 'R', 'R', 'R', 'R', 
-  'L', 'L', 'L', 'L', 'L', 'L', 'R', 'R', 'R', 'R', 'R', 'R', 
-  'L', 'L', 'L', 'L', 'L', 'L', 'R', 'R', 'R', 'R', 'R', 'R', 
-  '*', '*', '*', '*'
-);
 
 
 
@@ -146,21 +138,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
       }  
       return false;
     case DUAL_FUNC_1:
-      if (record->tap.count > 0) {
-        if (record->event.pressed) {
-          register_code16(KC_DQUO);
-        } else {
-          unregister_code16(KC_DQUO);
-        }
-      } else {
-        if (record->event.pressed) {
-          register_code16(KC_RIGHT_GUI);
-        } else {
-          unregister_code16(KC_RIGHT_GUI);
-        }  
-      }  
-      return false;
-    case DUAL_FUNC_2:
       if (record->tap.count > 0) {
         if (record->event.pressed) {
           register_code16(KC_COLN);
